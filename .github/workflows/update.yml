@@ -1,0 +1,24 @@
+# 🌟 하루 한 번 기상청 기록을 받아 eq_history.csv를 갱신합니다 (한국 시간 새벽 5시 10분쯤).
+name: 지진 기록 갱신
+on:
+  schedule:
+    - cron: '10 20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 기록 받기 (건수가 맞지 않으면 실패하고 기존 파일 유지)
+        run: OUT=eq_history.csv bash fetch_kma_history.sh
+      - name: 올리기
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add eq_history.csv
+          git diff --cached --quiet || git commit -m "지진 기록 갱신"
+          git push
