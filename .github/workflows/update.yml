@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '10 20 * * *'
   workflow_dispatch:
+  push: # 받는 방법을 고쳤을 때 바로 확인
+    paths: [fetch_kma_history.sh, .github/workflows/update.yml]
 permissions:
   contents: write
 concurrency: update
